@@ -9,30 +9,28 @@ CONFIG_PATH = Path(__file__).resolve().parent.parent / "data" / "credential.yaml
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "data" / "connection_test.csv"
 
 
-def main() -> Path:
-    print("Avvio verifica connessioni IDMC...")
-
+def main() -> None:
     with CONFIG_PATH.open("r", encoding="utf-8") as file:
         config = yaml.safe_load(file)
 
     info = config["informatica"]
     server_url = info.get("api_url") or info.get("base_url") or info["url"]
 
-    print("Login in corso...")
+    print("Login...")
     session_id = get_session()
-    print("Login completato.")
+    print("Login completed")
 
     headers = {"Accept": "application/json", "INFA-SESSION-ID": session_id}
     manager = ManageRequest()
-    print("Recupero connessioni...")
+    print("getting all the connections...")
 
     connections = manager.get_all_id(server_url, headers)
-    print(f"Trovate {len(connections)} connessioni. Avvio dei test...")
+    print(f"found {len(connections)} connections")
+
     results = manager.get_test_ith(server_url, connections, headers)
 
     output_path = list_to_csv(results, str(OUTPUT_PATH))
-    print(f"Risultati salvati in: {output_path.resolve()}")
-    return output_path.resolve()
+    print(f"CSV saved on: {output_path.resolve()}")
 
 
 if __name__ == "__main__":
