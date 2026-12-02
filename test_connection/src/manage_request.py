@@ -22,19 +22,26 @@ class ManageRequest:
     def get_test_ith(
         self, server_url: str, list_connections: list[dict], headers
     ) -> list[dict]:
-
         results = []
         for connection in list_connections:
             conn_id = connection["id"]
             url = f"{server_url}/api/v2/connection/test/{conn_id}"
-
             response = self.session.get(url, headers=headers, timeout=10)
 
             if response.status_code == 200:
-                connection["test"] = 200
+                test_result = {
+                    "status_code": 200,
+                    "message": "Connection test successful",
+                    "test_type": "success",
+                }
             else:
-                connection["test"] = response.json()
+                payload = response.json()
+                test_result = {
+                    "status_code": payload["statusCode"],
+                    "message": payload["description"],
+                    "test_type": payload["@type"],
+                }
 
-            results.append(connection)
+            results.append({**connection, **test_result})
 
         return results
